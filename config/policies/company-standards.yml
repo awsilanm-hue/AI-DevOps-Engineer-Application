@@ -1,0 +1,58 @@
+# Enterprise AI Engineering Platform
+# Organizational Policy — Company Standards
+# Owner: DevOps CoE
+# Update process: Pull request to this file, reviewed by DevOps lead
+
+branch_strategy: gitflow
+default_branch: develop
+versioning_policy: semver
+deployment_strategy: rolling
+
+azure_devops:
+  collection: DevOps
+  project: AI_DevOps
+  templates_repo: pipeline-templates
+
+artifact_repository:
+  type: jfrog
+  url: https://artifactory.company.internal
+  release_repo: libs-release-local
+  snapshot_repo: libs-snapshot-local
+
+security_scanners:
+  - name: veracode
+    enabled: true
+    fail_on_findings: true
+    severity_threshold: HIGH
+  - name: trivy
+    enabled: true
+    fail_on_findings: true
+    severity_threshold: HIGH
+
+code_quality_tools:
+  - name: sonarqube
+    enabled: true
+    fail_threshold: "80"
+
+mandatory_stages:
+  - build
+  - test
+  - security_scan
+
+forbidden_patterns:
+  - "password:"
+  - "secret:"
+  - "AWS_SECRET"
+  - "api_key:"
+
+pipeline_templates:
+  - company-cpp-cmake-linux
+  - company-java-maven
+  - company-java-gradle
+  - company-python-poetry
+  - company-nodejs-npm
+
+naming_conventions:
+  pipeline_prefix: "eaip-"
+  artifact_prefix: "com.company."
+  branch_pattern: "^(main|develop|feature/.+|release/.+|hotfix/.+)$"

@@ -1,0 +1,29 @@
+# .eaip/build-hints.yml
+#
+# Place this file in your repository at .eaip/build-hints.yml
+# The AI DevOps Engineer reads this before planning the pipeline.
+# The AI may also update this file if build failures reveal missing hints.
+#
+# This is the ONLY file the AI is permitted to write in your repository.
+# All pipeline YAML lives in the AI_DevOps project, not here.
+
+# Build tool version (optional — detected automatically if not set)
+# build_tool_version: "3.8.2"
+
+# CMake preset to use (C++ projects only)
+# cmake_preset: "release-linux"
+
+# Test target name (CMake projects)
+# test_target: "run_tests"
+
+# Artifact name for publishing
+# artifact_name: "my-service"
+
+# Extra build arguments
+# extra_build_args: []
+
+# Override detected language (rarely needed)
+# language: cpp
+
+# Skip specific pipeline stages
+# skip_stages: []

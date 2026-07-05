@@ -1,0 +1,29 @@
+# Enterprise AI Engineering Platform — Main Configuration
+# Copy this file and set environment-specific values.
+# Sensitive values (PAT, API keys) should come from environment variables.
+
+logging:
+  level: INFO
+
+# LLM provider configuration
+# provider: vllm (production), ollama (development), openai (testing)
+llm:
+  provider: ollama
+  base_url: http://localhost:11434
+  model: qwen2.5-coder:32b
+  # For vLLM:
+  # provider: vllm
+  # base_url: http://localhost:8000
+  # model: Qwen/Qwen2.5-Coder-32B-Instruct
+
+# Directory paths
+policy_dir: config/policies
+templates_dir: config/templates
+
+# Azure DevOps connection
+# Sensitive values can also be set via environment variables:
+#   ADO_ORG_URL  — organization URL
+#   ADO_PAT      — personal access token
+azure_devops:
+  organization_url: ""          # e.g. https://dev.azure.com/my-org
+  personal_access_token: ""     # set via ADO_PAT env var in production
