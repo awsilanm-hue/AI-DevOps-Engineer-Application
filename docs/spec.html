@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI DevOps Engineer — Architecture & Developer Guidelines v3.1</title>
+<style>
+:root {
+  --bg: #0d1117; --surface: #161b22; --surface2: #21262d;
+  --border: #30363d; --accent: #58a6ff; --accent2: #8b5cf6;
+  --green: #3fb950; --yellow: #d29922; --red: #f85149;
+  --text: #e6edf3; --muted: #8b949e; --coral: #e07b54; --amber: #d4a017;
+  --code-bg: #0d1117;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.7; display: flex; }
+
+/* SIDEBAR */
+nav { width: 272px; min-width: 272px; background: var(--surface); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 20px 0; }
+.nav-logo { padding: 0 20px 16px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.nav-logo .title { font-size: 13px; font-weight: 800; color: var(--accent); letter-spacing: 0.04em; text-transform: uppercase; }
+.nav-logo .sub   { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.nav-section { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 14px 20px 4px; }
+nav a { display: block; padding: 5px 20px; color: var(--muted); text-decoration: none; font-size: 13px; transition: color 0.15s; border-left: 2px solid transparent; }
+nav a:hover { color: var(--text); }
+nav a.active { color: var(--accent); border-left-color: var(--accent); background: rgba(88,166,255,0.06); }
+
+/* MAIN */
+main { flex: 1; max-width: 860px; padding: 44px 52px; }
+
+/* DOC HEADER */
+.doc-header { border-bottom: 1px solid var(--border); padding-bottom: 28px; margin-bottom: 44px; }
+.version-badge { display: inline-block; background: var(--accent2); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 20px; letter-spacing: 0.04em; margin-bottom: 10px; }
+.doc-header h1 { font-size: 30px; font-weight: 800; color: #fff; line-height: 1.2; margin-bottom: 6px; }
+.doc-header .subtitle { color: var(--muted); font-size: 15px; }
+.doc-meta { display: flex; gap: 24px; margin-top: 16px; flex-wrap: wrap; }
+.doc-meta span { font-size: 12px; color: var(--muted); }
+.doc-meta strong { color: var(--text); }
+
+/* SECTIONS */
+section { margin-bottom: 52px; scroll-margin-top: 28px; }
+h2 { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+h2 .sec-num { font-size: 11px; color: var(--accent); font-weight: 600; background: rgba(88,166,255,0.12); padding: 2px 8px; border-radius: 4px; font-family: monospace; }
+h3 { font-size: 15px; font-weight: 700; color: var(--text); margin: 22px 0 8px; }
+h4 { font-size: 12px; font-weight: 700; color: var(--accent); margin: 16px 0 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+p { margin-bottom: 10px; color: var(--text); }
+ul, ol { padding-left: 20px; margin-bottom: 10px; }
+li { margin-bottom: 4px; }
+
+/* CODE */
+pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; overflow-x: auto; margin: 12px 0; font-size: 13px; line-height: 1.6; }
+code { font-family: 'JetBrains Mono','Fira Code',Consolas,monospace; font-size: 13px; color: #a8d8ff; }
+p code, li code { background: var(--code-bg); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; color: #a8d8ff; font-size: 12px; }
+
+/* CALLOUTS */
+.callout { border-radius: 8px; padding: 14px 16px; margin: 14px 0; border-left: 3px solid; font-size: 14px; }
+.callout-info    { background: rgba(88,166,255,0.08);  border-color: var(--accent); }
+.callout-warn    { background: rgba(210,153,34,0.08);  border-color: var(--yellow); }
+.callout-success { background: rgba(63,185,80,0.08);   border-color: var(--green); }
+.callout-danger  { background: rgba(248,81,73,0.08);   border-color: var(--red); }
+.callout strong  { display: block; margin-bottom: 3px; }
+.callout-info    strong { color: var(--accent); }
+.callout-warn    strong { color: var(--yellow); }
+.callout-success strong { color: var(--green); }
+.callout-danger  strong { color: var(--red); }
+
+/* TABLES */
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+th { background: var(--surface2); color: var(--muted); font-weight: 600; text-align: left; padding: 9px 12px; border: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+td { padding: 9px 12px; border: 1px solid var(--border); vertical-align: top; }
+tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+/* BADGES */
+.badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 4px; margin: 1px; }
+.badge-green  { background: rgba(63,185,80,0.15);  color: var(--green); }
+.badge-red    { background: rgba(248,81,73,0.15);  color: var(--red); }
+.badge-blue   { background: rgba(88,166,255,0.15); color: var(--accent); }
+.badge-yellow { background: rgba(210,153,34,0.15); color: var(--yellow); }
+.badge-purple { background: rgba(139,92,246,0.15); color: #a78bfa; }
+
+/* PRINCIPLES GRID */
+.principles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+.principle-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.principle-card .pnum  { font-size: 10px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 5px; }
+.principle-card .ptitle { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+.principle-card p { font-size: 13px; color: var(--muted); margin: 0; }
+
+/* FLOW */
+.flow { display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin: 14px 0; }
+.flow-step { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; min-width: 280px; }
+.flow-step .label { font-weight: 600; color: #fff; font-size: 13px; }
+.flow-step .desc  { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.flow-arrow { color: var(--muted); font-size: 16px; padding: 3px 16px; line-height: 1; }
+
+/* FOLDER TREE */
+.tree { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.9; }
+.tree .folder  { color: var(--accent); font-weight: 600; }
+.tree .comment { color: var(--muted); }
+
+/* STATES */
+.states-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.state-card { border-radius: 8px; padding: 10px 12px; text-align: center; border: 1px solid; }
+.state-card .sname { font-family: monospace; font-weight: 700; font-size: 12px; }
+.state-card .sdesc { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.state-success { background: rgba(63,185,80,0.08);  border-color: var(--green); }
+.state-success .sname { color: var(--green); }
+.state-warn    { background: rgba(210,153,34,0.08); border-color: var(--yellow); }
+.state-warn    .sname { color: var(--yellow); }
+.state-err     { background: rgba(248,81,73,0.08);  border-color: var(--red); }
+.state-err     .sname { color: var(--red); }
+
+hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+
+.conf-high { color: var(--green);  font-weight: 700; }
+.conf-mid  { color: var(--yellow); font-weight: 700; }
+.conf-low  { color: var(--red);    font-weight: 700; }
+
+@media (max-width: 860px) {
+  nav { display: none; }
+  main { padding: 20px 16px; }
+  .principles-grid { grid-template-columns: 1fr; }
+  .states-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="title">AI DevOps Engineer</div>
+    <div class="sub">Architecture & Dev Guidelines v3.1</div>
+  </div>
+  <div class="nav-section">Overview</div>
+  <a href="#vision">1. Vision & Goals</a>
+  <a href="#principles">2. Design Principles</a>
+  <a href="#structure">3. Project Structure</a>
+  <div class="nav-section">Platform Layer</div>
+  <a href="#platform">4. Enterprise AI Platform</a>
+  <a href="#agent-runtime">5. Agent Runtime</a>
+  <a href="#llm">6. LLM Provider Interface</a>
+  <a href="#tools">7. Tool Framework</a>
+  <div class="nav-section">Engineering Layer</div>
+  <a href="#repo-intel">8. Repository Intelligence</a>
+  <a href="#repo-model">9. Repository Model</a>
+  <a href="#policy">10. Policy Engine</a>
+  <a href="#pipeline">11. Pipeline System</a>
+  <a href="#evaluation">12. Evaluation Framework</a>
+  <div class="nav-section">Integrations Layer</div>
+  <a href="#integrations">13. Azure DevOps Client</a>
+  <div class="nav-section">Application Layer</div>
+  <a href="#ai-devops">14. AI DevOps Engineer</a>
+  <a href="#ado-workflow">15. Azure DevOps Workflow</a>
+  <a href="#supported">16. Supported Technologies</a>
+  <div class="nav-section">Operations</div>
+  <a href="#cli">17. CLI & Bootstrap</a>
+  <a href="#deployment">18. Local AI Deployment</a>
+  <a href="#model-cert">19. Model Certification</a>
+  <a href="#tech-stack">20. Technology Stack</a>
+  <div class="nav-section">Future</div>
+  <a href="#future">21. Future Applications</a>
+</nav>
+
+<main>
+<div class="doc-header">
+  <div class="version-badge">Version 3.1</div>
+  <h1>AI DevOps Engineer</h1>
+  <p class="subtitle">Architecture Specification & Developer Implementation Guidelines</p>
+  <div class="doc-meta">
+    <span><strong>Status:</strong> Active Development</span>
+    <span><strong>Platform:</strong> Azure DevOps (v1)</span>
+    <span><strong>Trigger:</strong> CLI → REST API → Web UI (phased)</span>
+    <span><strong>Tests:</strong> 35 passing</span>
+  </div>
+</div>
+
+<!-- §1 VISION -->
+<section id="vision">
+  <h2><span class="sec-num">§1</span> Vision & Goals</h2>
+  <p>The AI DevOps Engineer is an on-premises application that behaves like an experienced DevOps engineer — not a YAML generator. It analyzes software repositories, understands project architecture, applies organizational standards, generates CI pipelines, and iterates until the build succeeds.</p>
+  <p>Source code, engineering knowledge, and organizational policies never leave the corporate perimeter. The platform is LLM-vendor independent by design.</p>
+  <div class="callout callout-info">
+    <strong>Core objective</strong>
+    Build a deterministic enterprise software platform where AI reasoning is one bounded component among many — not a chatbot that accepts free-form questions.
+  </div>
+  <h3>What it does</h3>
+  <ul>
+    <li>Analyzes dev team repositories (read-only access to the <code>develop</code> branch)</li>
+    <li>Generates template-first CI pipeline YAML following organizational standards</li>
+    <li>Commits pipeline YAML to an <code>ai-devops</code> branch in the <code>AI_DevOps</code> project</li>
+    <li>Triggers a build, reads the log if it fails, reasons about the fix, and commits a correction (up to 3 retries)</li>
+    <li>Opens a pull request <code>ai-devops → main</code> for the DevOps team to review and merge</li>
+  </ul>
+  <h3>What it is not</h3>
+  <ul>
+    <li>Not a wrapper around an external AI API with no organizational context</li>
+    <li>Not a chatbot that accepts free-form questions</li>
+    <li>Not a system that invents organizational policies</li>
+    <li>Not coupled to any single LLM vendor</li>
+  </ul>
+</section>
+
+<!-- §2 PRINCIPLES -->
+<section id="principles">
+  <h2><span class="sec-num">§2</span> Design Principles</h2>
+  <p>These principles are non-negotiable. Every architectural and implementation decision must be evaluated against them.</p>
+  <div class="principles-grid">
+    <div class="principle-card">
+      <div class="pnum">Principle 1</div>
+      <div class="ptitle">Determinism First</div>
+      <p>Use deterministic software whenever it can solve the problem. The LLM is used only for reasoning — never for work a deterministic algorithm can do reliably.</p>
+    </div>
+    <div class="principle-card">
+      <div class="pnum">Principle 2</div>
+      <div class="ptitle">LLM Never Touches External Systems</div>
+      <p>The LLM reasons only. All external operations are executed by software tools. The LLM requests a tool call; the application executes it.</p>
+    </div>
+    <div class="principle-card">
+      <div class="pnum">Principle 3</div>
+      <div class="ptitle">Single Responsibility</div>
+      <p>Every component, class, and module has exactly one responsibility. If you cannot describe what a component does in one sentence, split it.</p>
+    </div>
+    <div class="principle-card">
+      <div class="pnum">Principle 4</div>
+      <div class="ptitle">Testable Business Logic</div>
+      <p>All business logic must be deterministic and independently testable without an LLM. AI reasoning is tested separately via the Evaluation Framework.</p>
+    </div>
+    <div class="principle-card">
+      <div class="pnum">Principle 5</div>
+      <div class="ptitle">Vendor Independence</div>
+      <p>The LLM provider is replaceable without changing any business logic. All LLM interaction passes through a single abstract interface. No provider SDK leaks into business code.</p>
+    </div>
+    <div class="principle-card">
+      <div class="pnum">Principle 6</div>
+      <div class="ptitle">Bounded AI Execution</div>
+      <p>Every AI reasoning loop has explicit resource constraints: maximum iterations, token budget, execution time, LLM call limit, and tool call limit. No loop runs indefinitely.</p>
+    </div>
+  </div>
+  <div class="callout callout-warn">
+    <strong>Anti-pattern to avoid</strong>
+    Do not use AI reasoning to replace deterministic software just because prompting is easier than coding.
+    If the scanner can detect that a file is a <code>CMakeLists.txt</code>, the LLM should never be asked to infer that.
+  </div>
+</section>
+
+<!-- §3 STRUCTURE -->
+<section id="structure">
+  <h2><span class="sec-num">§3</span> Project Structure</h2>
+  <p>The project is organized around <strong>engineering domains</strong>, not around AI. This structure makes the system understandable, extensible, and maintainable as it grows beyond the first application.</p>
+  <div class="tree">
+<span class="folder">AI-DevOps-Engineer-Application/</span>
+│
+├── <span class="folder">eaip_platform/</span>              <span class="comment"># Reusable AI infrastructure</span>
+│   ├── <span class="folder">agent_runtime/</span>           <span class="comment"># Bounded reasoning loop engine</span>
+│   ├── <span class="folder">llm/</span>                     <span class="comment"># LLM provider abstraction</span>
+│   │   ├── provider.py              <span class="comment"># Abstract LLMProvider interface</span>
+│   │   ├── vllm_provider.py         <span class="comment"># Production (on-premises GPU)</span>
+│   │   ├── ollama_provider.py       <span class="comment"># Development (no GPU)</span>
+│   │   └── openai_provider.py       <span class="comment"># Testing / fallback</span>
+│   ├── <span class="folder">tools/</span>                   <span class="comment"># Tool registry and execution framework</span>
+│   ├── <span class="folder">monitoring/</span>              <span class="comment"># Structured logging, metrics</span>
+│   └── <span class="folder">model_eval/</span>              <span class="comment"># LLM certification and regression</span>
+│
+├── <span class="folder">engineering/</span>                 <span class="comment"># Reusable domain logic (no AI dependency)</span>
+│   ├── <span class="folder">repository/</span>              <span class="comment"># Discovery → Classification → Model</span>
+│   │   ├── discovery.py             <span class="comment"># Stage 1: pure deterministic file scan</span>
+│   │   ├── classifier.py            <span class="comment"># Stage 3: rules-based classification</span>
+│   │   └── model.py                 <span class="comment"># DiscoveryResult + RepositoryModel</span>
+│   ├── <span class="folder">policy/</span>                  <span class="comment"># Policy ingestion and normalization</span>
+│   │   └── engine.py                <span class="comment"># PolicyEngine + PolicyModel</span>
+│   ├── <span class="folder">pipeline/</span>                <span class="comment"># Planning, generation, validation</span>
+│   │   ├── planner.py               <span class="comment"># AI reasoning → PipelinePlan</span>
+│   │   ├── generator.py             <span class="comment"># PipelinePlan → YAML (template-first)</span>
+│   │   ├── validator.py             <span class="comment"># Deterministic validation checks</span>
+│   │   └── models.py                <span class="comment"># PipelinePlan, GeneratedPipeline, etc.</span>
+│   ├── <span class="folder">evaluation/</span>              <span class="comment"># Pipeline quality scoring</span>
+│   └── <span class="folder">documentation/</span>           <span class="comment"># Implementation doc generation</span>
+│
+├── <span class="folder">integrations/</span>                <span class="comment"># External system adapters</span>
+│   ├── <span class="folder">azure_devops/</span>            <span class="comment"># Full Azure DevOps REST client</span>
+│   │   └── client.py                <span class="comment"># Repos, branches, commits, PRs, builds, logs</span>
+│   ├── <span class="folder">gitlab/</span>                  <span class="comment"># GitLab REST client (future v2)</span>
+│   └── <span class="folder">git/</span>                     <span class="comment"># Clone operations</span>
+│
+├── <span class="folder">applications/</span>
+│   └── <span class="folder">ai_devops_engineer/</span>      <span class="comment"># Orchestrates all layers</span>
+│       ├── engineer.py              <span class="comment"># Top-level orchestrator (10-step flow)</span>
+│       ├── bootstrap.py             <span class="comment"># Shared dependency wiring</span>
+│       └── cli.py                   <span class="comment"># eaip create-pipeline command</span>
+│
+├── <span class="folder">config/</span>
+│   ├── eaip.yml                     <span class="comment"># Main configuration</span>
+│   ├── <span class="folder">policies/</span>                <span class="comment"># Organizational YAML standards</span>
+│   └── <span class="folder">templates/</span>               <span class="comment"># Company pipeline templates</span>
+│
+└── <span class="folder">tests/</span>
+    ├── <span class="folder">unit/</span>                    <span class="comment"># Per-module, no AI or network</span>
+    ├── <span class="folder">integration/</span>             <span class="comment"># Cross-module with mock LLM</span>
+    └── <span class="folder">e2e/</span>                     <span class="comment"># Full pipeline generation benchmarks</span>
+  </div>
+
+  <h3>Dependency rules</h3>
+  <table>
+    <tr><th>Layer</th><th>May import from</th><th>May NOT import from</th></tr>
+    <tr><td><code>applications/</code></td><td>engineering, integrations, eaip_platform</td><td>—</td></tr>
+    <tr><td><code>engineering/</code></td><td>eaip_platform (llm, tools only)</td><td>applications, integrations</td></tr>
+    <tr><td><code>integrations/</code></td><td>eaip_platform (monitoring)</td><td>applications, engineering</td></tr>
+    <tr><td><code>eaip_platform/</code></td><td>stdlib only</td><td>everything above</td></tr>
+  </table>
+</section>
+
+<!-- §4 PLATFORM -->
+<section id="platform">
+  <h2><span class="sec-num">§4</span> Enterprise AI Platform</h2>
+  <p>Reusable infrastructure consumed by all engineering applications. Contains no engineering knowledge and no domain logic. In v1, implemented as Python packages inside <code>eaip_platform/</code> — not a separate service.</p>
+  <h4>Responsibilities</h4>
+  <ul>
+    <li>LLM provider abstraction and model routing</li>
+    <li>Bounded agent runtime execution</li>
+    <li>Tool registry and deterministic tool execution</li>
+    <li>Structured logging, metrics, and audit trail</li>
+    <li>LLM model certification and regression testing</li>
+  </ul>
+</section>
+
+<!-- §5 AGENT RUNTIME -->
+<section id="agent-runtime">
+  <h2><span class="sec-num">§5</span> Agent Runtime</h2>
+  <p>Executes the bounded AI reasoning loop. Enforces all resource constraints. The LLM reasons; the runtime executes.</p>
+  <div class="flow">
+    <div class="flow-step"><span class="label">Goal received</span><span class="desc">Structured goal passed by the application</span></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><span class="label">Resource check</span><span class="desc">time · iterations · tokens · LLM calls · tool calls — checked BEFORE reasoning</span></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><span class="label">LLM reasons</span><span class="desc">Receives messages + context + available tool definitions</span></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><span class="label">Tool call or done?</span><span class="desc">No tool calls → SUCCESS. Has tool calls → execute</span></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><span class="label">Execute tool (deterministic)</span><span class="desc">Runtime executes. LLM never executes directly.</span></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><span class="label">Observe result</span><span class="desc">Tool result appended to message history → loop back to resource check</span></div>
+  </div>
+
+  <h3>Resource constraints</h3>
+  <table>
+    <tr><th>Constraint</th><th>Default</th><th>Description</th></tr>
+    <tr><td>Max iterations</td><td>20</td><td>Total reasoning cycles</td></tr>
+    <tr><td>Max LLM calls</td><td>15</td><td>Total calls to LLM provider</td></tr>
+    <tr><td>Max tool calls</td><td>30</td><td>Total tool invocations</td></tr>
+    <tr><td>Max execution time</td><td>600s</td><td>Wall-clock limit (10 minutes)</td></tr>
+    <tr><td>Max token budget</td><td>80,000</td><td>Total tokens consumed</td></tr>
+  </table>
+
+  <h3>Termination states</h3>
+  <div class="states-grid">
+    <div class="state-card state-success"><div class="sname">SUCCESS</div><div class="sdesc">Goal achieved</div></div>
+    <div class="state-card state-warn"><div class="sname">NEEDS_HUMAN</div><div class="sdesc">Confidence below threshold</div></div>
+    <div class="state-card state-warn"><div class="sname">UNSUPPORTED</div><div class="sdesc">Outside v1 scope</div></div>
+    <div class="state-card state-err"><div class="sname">FAILED</div><div class="sdesc">Validation failed after retries</div></div>
+    <div class="state-card state-err"><div class="sname">TIMEOUT</div><div class="sdesc">Wall-clock limit hit</div></div>
+    <div class="state-card state-err"><div class="sname">RESOURCE_LIMIT</div><div class="sdesc">Budget exceeded</div></div>
+  </div>
+  <div class="callout callout-danger">
+    <strong>NEEDS_HUMAN is a feature, not an error</strong>
+    When confidence is below 70%, returning NEEDS_HUMAN with migration recommendations is correct behavior.
+    Attempting generation and producing an unreliable pipeline would be the actual failure.
+  </div>
+</section>
+
+<!-- §6 LLM -->
+<section id="llm">
+  <h2><span class="sec-num">§6</span> LLM Provider Interface</h2>
+  <p>All LLM interaction passes through a single abstract interface. No provider SDK, endpoint, or vendor-specific behavior may appear outside <code>eaip_platform/llm/</code>.</p>
+  <pre><code>class LLMProvider(ABC):
+    @abstractmethod
+    def complete(
+        self,
+        messages: list[Message],
+        tools: list[ToolDefinition] | None = None,
+        max_tokens: int = 4096,
+        temperature: float = 0.1,   # Low temp — consistency over creativity
+    ) -> LLMResponse: ...
+
+    @abstractmethod
+    def is_available(self) -> bool: ...   # Health check for model routing
+
+    @property
+    @abstractmethod
+    def model_name(self) -> str: ...</code></pre>
+
+  <table>
+    <tr><th>Provider</th><th>Use case</th><th>Config key</th></tr>
+    <tr><td><code>vLLMProvider</code></td><td>Production — on-premises GPU server</td><td><code>provider: vllm</code></td></tr>
+    <tr><td><code>OllamaProvider</code></td><td>Development — no GPU required</td><td><code>provider: ollama</code></td></tr>
+    <tr><td><code>OpenAIProvider</code></td><td>Testing / cloud fallback</td><td><code>provider: openai</code></td></tr>
+  </table>
+</section>
+
+<!-- §7 TOOLS -->
+<section id="tools">
+  <h2><span class="sec-num">§7</span> Tool Framework</h2>
+  <p>Every operation the LLM can request is implemented as a tool. Tools are deterministic, independently testable, and registered in the <code>ToolRegistry</code>.</p>
+  <pre><code>class Tool(ABC):
+    name: str           # Unique identifier in LLM tool definitions
+    description: str    # Used verbatim in LLM context — write clearly
+
+    def execute(self, **kwargs) -> ToolResult:
+        """Always deterministic. Never calls LLM. Never calls other tools."""</code></pre>
+  <div class="callout callout-warn">
+    <strong>Tool rules</strong>
+    Tools never call the LLM. Tools never call other tools. Tools have no side effects beyond their declared responsibility.
+    If a tool does three things, split it into three tools.
+  </div>
+</section>
+
+<!-- §8 REPO INTEL -->
+<section id="repo-intel">
+  <h2><span class="sec-num">§8</span> Repository Intelligence</h2>
+  <p>Three-stage subsystem. Each stage has a different reliability guarantee — which is why they are separated.</p>
+  <h3>Stage 1 — Repository Discovery</h3>
+  <p><span class="badge badge-green">Fully Deterministic</span> <span class="badge badge-blue">No AI</span></p>
+  <p>Pure I/O. Clones the repo, reads the directory tree, detects files by name and extension, collects metadata. Also reads <code>.eaip/build-hints.yml</code> if present. No interpretation.</p>
+
+  <h3>Stage 2 — Repository Analyzer</h3>
+  <p><span class="badge badge-yellow">Mostly Deterministic</span> <span class="badge badge-purple">AI assists if ambiguous</span></p>
+  <p>Interprets discovery output. Detects monorepos, modules, build system relationships. AI invoked only for genuinely ambiguous cases.</p>
+
+  <h3>Stage 3 — Repository Classifier</h3>
+  <p><span class="badge badge-green">Fully Deterministic</span></p>
+  <p>Applies classification rules to produce a confidence score. No AI. Fast.</p>
+</section>
+
+<!-- §9 REPO MODEL -->
+<section id="repo-model">
+  <h2><span class="sec-num">§9</span> Repository Model</h2>
+  <p>The canonical, structured representation of a repository. Every downstream component consumes this model. The LLM never receives raw repository files.</p>
+  <pre><code>@dataclass
+class RepositoryModel:
+    repo_url: str;  branch: str;  commit_sha: str
+
+    # Classification
+    project_type: ProjectType      # e.g. CPP_SDK, JAVA_SPRING, PYTHON_SERVICE
+    primary_language: Language
+    build_system: BuildSystem      # CMAKE, MAVEN, GRADLE, NPM, POETRY…
+    test_framework: TestFramework | None
+    package_manager: PackageManager | None
+
+    # Structure
+    is_monorepo: bool;  modules: list[ModuleInfo]
+    has_dockerfile: bool;  has_existing_ci: bool
+
+    # Support and confidence
+    support_status: SupportStatus
+    unsupported_reason: str | None
+    confidence_score: float        # 0.0 – 1.0
+    classification_notes: list[str]
+
+    # C++ specific
+    cmake_version: str | None;  has_cmake_presets: bool
+    compiler: Compiler | None;  has_vcpkg_manifest: bool
+
+    # Dev team integration hints (from .eaip/build-hints.yml)
+    build_hints: dict</code></pre>
+  <div class="callout callout-danger">
+    <strong>Critical rule</strong>
+    The LLM must never be given raw repository file contents when the RepositoryModel can answer the question.
+    The model is the abstraction that keeps token usage bounded and reasoning focused.
+  </div>
+</section>
+
+<!-- §10 POLICY -->
+<section id="policy">
+  <h2><span class="sec-num">§10</span> Policy Engine</h2>
+  <p>Central authority for organizational engineering standards. The LLM never invents policies — it only applies the <code>PolicyModel</code> it receives.</p>
+  <h3>Policy sources</h3>
+  <table>
+    <tr><th>Source</th><th>Loader</th><th>Notes</th></tr>
+    <tr><td>YAML files</td><td><code>PolicyEngine.load_from_directory()</code></td><td>Primary. Git-versioned in <code>config/policies/</code></td></tr>
+    <tr><td>JSON files</td><td><code>JsonPolicyLoader</code></td><td>Machine-exported standards</td></tr>
+    <tr><td>Markdown</td><td><code>MarkdownPolicyLoader</code></td><td>Developer handbooks</td></tr>
+    <tr><td>Confluence</td><td><code>ConfluencePolicyLoader</code></td><td>Future</td></tr>
+  </table>
+  <h3>Multi-file merge behavior</h3>
+  <p>When multiple YAML files are loaded, <strong>lists are appended</strong> and <strong>scalars are overridden</strong> in alphabetical file order. This allows teams to add their own standards without overwriting others.</p>
+  <h3>The to_llm_context() boundary</h3>
+  <p>The <code>PolicyModel</code> is a rich typed Python object. The LLM never sees it directly. <code>to_llm_context()</code> serializes it into a plain text block the LLM reasons from — with no ability to manipulate the underlying object.</p>
+  <div class="callout callout-warn">
+    <strong>Operational ownership</strong>
+    Policies must have a designated owner and an update workflow. Recommended: YAML files in a Git repo,
+    reviewed via pull request, reloaded by the platform on startup or via <code>reload()</code>.
+    Without clear ownership, policy drifts and the LLM reasons from stale standards.
+  </div>
+</section>
+
+<!-- §11 PIPELINE -->
+<section id="pipeline">
+  <h2><span class="sec-num">§11</span> Pipeline System</h2>
+  <h3>Pipeline Planner <span class="badge badge-purple">AI reasoning task</span></h3>
+  <p>Receives <code>RepositoryModel</code> + <code>PolicyModel</code> and produces a structured <code>PipelinePlan</code>. This is the primary AI reasoning step. The plan is produced before YAML generation — enabling human review at mid-confidence.</p>
+
+  <h3>Confidence thresholds</h3>
+  <table>
+    <tr><th>Score</th><th>Action</th></tr>
+    <tr><td><span class="conf-high">≥ 0.95</span></td><td>Automatic generation. No human review required.</td></tr>
+    <tr><td><span class="conf-mid">0.70–0.94</span></td><td>Present plan for human review and approval before generating YAML.</td></tr>
+    <tr><td><span class="conf-low">&lt; 0.70</span></td><td>Refuse. Return NEEDS_HUMAN with migration recommendations.</td></tr>
+  </table>
+
+  <h3>Pipeline Generator <span class="badge badge-green">Template-first</span></h3>
+  <p>Never creates complete pipelines from scratch. Extends company-maintained templates with repository-specific parameters.</p>
+  <pre><code># Azure DevOps output — extends company template
+extends:
+  template: company-cpp-cmake-linux.yml@templates
+  parameters:
+    projectName: payment-service
+    cmakePreset: release-linux
+    testFramework: googletest
+    stages: build,test,security_scan</code></pre>
+
+  <h3>Pipeline Validator <span class="badge badge-green">Fully deterministic</span></h3>
+  <p>Runs after every generation attempt. If validation fails, the agent retries (max 3 times) before returning FAILED.</p>
+  <ul>
+    <li>YAML syntax validation</li>
+    <li>Template reference presence (<code>extends</code> for Azure DevOps, <code>include</code> for GitLab)</li>
+    <li>Mandatory stages compliance</li>
+    <li>Forbidden pattern check</li>
+    <li>Artifact repository URL validation</li>
+  </ul>
+</section>
+
+<!-- §12 EVALUATION -->
+<section id="evaluation">
+  <h2><span class="sec-num">§12</span> Evaluation Framework</h2>
+  <p>The system's CI pipeline for its own AI output. Prevents quality regressions.</p>
+  <table>
+    <tr><th>Concern</th><th>Location</th><th>Measures</th></tr>
+    <tr><td>Pipeline quality</td><td><code>engineering/evaluation/</code></td><td>Generated vs expected pipeline correctness</td></tr>
+    <tr><td>Model quality</td><td><code>eaip_platform/model_eval/</code></td><td>LLM reasoning accuracy on benchmark repos</td></tr>
+  </table>
+  <div class="callout callout-warn">
+    <strong>Benchmark repos are a first-class engineering concern</strong>
+    Required coverage for v1: C++ CMake+Conan, C++ CMake+vcpkg, Java Maven, Java Gradle, Python Poetry, NodeJS npm, React.
+    Each benchmark includes: repo snapshot, expected PipelinePlan, expected YAML, expected confidence range.
+  </div>
+</section>
+
+<!-- §13 INTEGRATIONS -->
+<section id="integrations">
+  <h2><span class="sec-num">§13</span> Azure DevOps Client</h2>
+  <p>Pure adapter. No business logic, no policy knowledge, no AI. Returns domain objects — never raw API responses.</p>
+  <h3>Key methods</h3>
+  <table>
+    <tr><th>Method</th><th>Purpose</th></tr>
+    <tr><td><code>ensure_repository()</code></td><td>Get or create mirrored repo in AI_DevOps</td></tr>
+    <tr><td><code>create_branch()</code></td><td>Create <code>ai-devops</code> from <code>main</code></td></tr>
+    <tr><td><code>commit_files()</code></td><td>Commit pipeline YAML to <code>ai-devops</code> branch</td></tr>
+    <tr><td><code>create_pipeline()</code></td><td>Register pipeline definition in Azure DevOps</td></tr>
+    <tr><td><code>trigger_run()</code></td><td>Trigger a build against the <code>ai-devops</code> branch</td></tr>
+    <tr><td><code>poll_run_result()</code></td><td>Poll until build completes or times out</td></tr>
+    <tr><td><code>get_build_log()</code></td><td>Fetch build log for AI failure reasoning</td></tr>
+    <tr><td><code>create_pull_request()</code></td><td>Open PR: <code>ai-devops → main</code> in mirrored repo</td></tr>
+    <tr><td><code>delete_branch()</code></td><td>Clean up <code>ai-devops</code> after merge</td></tr>
+  </table>
+  <h3>Authentication</h3>
+  <p>A single PAT scoped to <strong>Code (Read/Write)</strong>, <strong>Build (Read/Execute)</strong>, and <strong>Pull Requests (Read/Write)</strong> covers all operations — both the dev team repos and the AI_DevOps project — as long as they are in the same Azure DevOps organization.</p>
+  <pre><code># Via environment variables (recommended)
+export ADO_ORG_URL=https://dev.azure.com/my-company
+export ADO_PAT=your-personal-access-token
+
+# Or in config/eaip.yml
+azure_devops:
+  organization_url: https://dev.azure.com/my-company
+  personal_access_token: ""   # prefer env var</code></pre>
+</section>
+
+<!-- §14 AI DEVOPS ENGINEER -->
+<section id="ai-devops">
+  <h2><span class="sec-num">§14</span> AI DevOps Engineer — Orchestrator</h2>
+  <p>Connects platform + engineering + integrations layers. Contains no business logic, no AI reasoning, and no platform infrastructure. Its only responsibility: orchestrate the correct sequence of components.</p>
+  <pre><code>class AIDevOpsEngineer:
+    def __init__(
+        self,
+        llm_provider: LLMProvider,
+        policy_engine: PolicyEngine,
+        pipeline_generator: PipelineGenerator,
+        azure_client: AzureDevOpsClient | None,
+    ): ...
+
+    def create_pipeline(
+        self,
+        repo_url: str,
+        branch: str = "develop",
+        target_platform: CIPlatform = CIPlatform.AZURE_DEVOPS,
+        devops_project: str = "AI_DevOps",
+        dry_run: bool = False,
+    ) -> PipelineResult: ...
+
+    def approve_plan(
+        self, plan, repo_model, target_platform, dry_run
+    ) -> PipelineResult: ...   # Called after human reviews mid-confidence plan</code></pre>
+</section>
+
+<!-- §15 ADO WORKFLOW -->
+<section id="ado-workflow">
+  <h2><span class="sec-num">§15</span> Azure DevOps Workflow</h2>
+  <div class="flow">
+    <div class="flow-step"><span class="label">1. Read dev team repo</span><span class="desc">develop branch · read-only · reads .eaip/build-hints.yml if present</span></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><span class="label">2. Repository intelligence</span><span class="desc">Discovery → Classification → RepositoryModel (deterministic)</span></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><span class="label">3. Support & confidence check</span><span class="desc">UNSUPPORTED or NEEDS_HUMAN returned here if thresholds not met</span></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><span class="label">4. AI pipeline planning</span><span class="desc">RepositoryModel + PolicyModel → PipelinePlan (AI reasoning)</span></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><span class="label">5. Human review gate (if 0.70–0.94)</span><span class="desc">Plan presented before generation. approve_plan() called to continue.</span></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><span class="label">6. Generate + validate YAML</span><span class="desc">Template-first generation · up to 3 validation retries</span></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><span class="label">7. Ensure mirrored repo in AI_DevOps</span><span class="desc">get or create AI_DevOps/payment-service repo</span></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><span class="label">8. Create ai-devops branch</span><span class="desc">Branched from main in the AI_DevOps mirrored repo</span></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><span class="label">9. Commit pipeline YAML</span><span class="desc">azure-pipelines.yml committed to ai-devops branch</span></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><span class="label">10. Trigger build + feedback loop</span><span class="desc">trigger → poll → if failed: fetch log → AI reasons → commit fix → retry (max 3)</span></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><span class="label">11. Open PR on success</span><span class="desc">ai-devops → main · AI-generated description · DevOps team reviews</span></div>
+  </div>
+
+  <h3>Integration boundary rules</h3>
+  <ul>
+    <li>Dev team repo is <strong>read-only</strong> except for <code>.eaip/build-hints.yml</code></li>
+    <li>All pipeline YAML and scripts live in <strong>AI_DevOps project</strong> — never in the dev team repo</li>
+    <li>While PR is pending, pipeline references <code>ai-devops</code> branch</li>
+    <li>After PR merge, pipeline references <code>main</code> branch</li>
+    <li>The mirrored repo in AI_DevOps is named identically to the dev team repo</li>
+  </ul>
+</section>
+
+<!-- §16 SUPPORTED -->
+<section id="supported">
+  <h2><span class="sec-num">§16</span> Supported Technologies — Version 1</h2>
+  <table>
+    <tr><th>Category</th><th>Supported</th><th>Not Supported</th></tr>
+    <tr><td>CI Platforms</td>
+        <td><span class="badge badge-green">Azure DevOps</span></td>
+        <td><span class="badge badge-yellow">GitLab (v2)</span></td></tr>
+    <tr><td>Languages</td>
+        <td><span class="badge badge-green">C++</span> <span class="badge badge-green">Java</span> <span class="badge badge-green">Python</span> <span class="badge badge-green">NodeJS</span> <span class="badge badge-green">React</span></td>
+        <td>Others</td></tr>
+    <tr><td>C++ Build</td>
+        <td><span class="badge badge-green">CMake</span> <span class="badge badge-green">CMakePresets.json</span></td>
+        <td><span class="badge badge-red">Visual Studio .sln</span> <span class="badge badge-red">vcxproj</span></td></tr>
+    <tr><td>C++ Compiler</td>
+        <td><span class="badge badge-green">GCC</span> <span class="badge badge-green">Clang</span></td>
+        <td><span class="badge badge-red">MSVC</span></td></tr>
+    <tr><td>C++ Packages</td>
+        <td><span class="badge badge-green">Conan</span> <span class="badge badge-green">vcpkg</span></td>
+        <td>Proprietary</td></tr>
+    <tr><td>C++ Tests</td>
+        <td><span class="badge badge-green">Google Test</span> <span class="badge badge-green">Catch2</span></td>
+        <td>—</td></tr>
+    <tr><td>C++ Technology</td>
+        <td>—</td>
+        <td><span class="badge badge-red">MFC</span> <span class="badge badge-red">COM</span></td></tr>
+  </table>
+  <div class="callout callout-success">
+    <strong>Scope discipline</strong>
+    Repositories outside these boundaries return UNSUPPORTED with migration recommendations — not an unreliable pipeline.
+    This boundary is what makes the system trustworthy within its scope.
+  </div>
+</section>
+
+<!-- §17 CLI -->
+<section id="cli">
+  <h2><span class="sec-num">§17</span> CLI & Bootstrap</h2>
+  <h3>Installing</h3>
+  <pre><code>pip install -e .
+# Registers the 'eaip' command via setup.py entry_points</code></pre>
+
+  <h3>Usage</h3>
+  <pre><code># Dry run — generate YAML but do not push anything to Azure DevOps
+eaip create-pipeline \
+  --repo https://dev.azure.com/my-company/my-team/_git/payment-service \
+  --branch develop \
+  --dry-run
+
+# Full run — commit, build, open PR
+eaip create-pipeline \
+  --repo https://dev.azure.com/my-company/my-team/_git/payment-service \
+  --devops-project AI_DevOps
+
+# Output as JSON (for scripting)
+eaip create-pipeline --repo ... --output-json</code></pre>
+
+  <h3>Bootstrap pattern</h3>
+  <p>Both CLI and future REST API call the same <code>build_engineer()</code> function. No wiring logic lives in either entry point.</p>
+  <pre><code># CLI (Phase 1)
+engineer = build_engineer(config_path=args.config)
+result = engineer.create_pipeline(...)
+
+# REST API (Phase 2) — same two lines
+@app.post("/pipelines")
+def create_pipeline(repo: str, branch: str):
+    engineer = build_engineer()
+    return engineer.create_pipeline(repo, branch, ...).status</code></pre>
+
+  <h3>Configuration priority</h3>
+  <ol>
+    <li>Argument passed to <code>build_engineer(config_path=...)</code></li>
+    <li><code>EAIP_CONFIG</code> environment variable</li>
+    <li><code>config/eaip.yml</code> (default)</li>
+  </ol>
+</section>
+
+<!-- §18 DEPLOYMENT -->
+<section id="deployment">
+  <h2><span class="sec-num">§18</span> Local AI Deployment</h2>
+  <table>
+    <tr><th>Component</th><th>Choice</th><th>Notes</th></tr>
+    <tr><td>OS</td><td>Ubuntu Server 22.04 LTS</td><td>Stable, well-supported for vLLM</td></tr>
+    <tr><td>Inference Engine</td><td>vLLM</td><td>OpenAI-compatible API, high throughput</td></tr>
+    <tr><td>Primary Model</td><td>Qwen2.5-Coder-32B-Instruct</td><td>Strong at structured output and tool use</td></tr>
+    <tr><td>Development Model</td><td>Qwen2.5-Coder via Ollama</td><td>No GPU required</td></tr>
+    <tr><td>Network</td><td>Private corporate network</td><td>Internet needed only for initial install</td></tr>
+  </table>
+  <div class="callout callout-warn">
+    <strong>Model validation required</strong>
+    "The LLM is replaceable" is architecturally true but operationally non-trivial.
+    Any model swap requires passing full Model Certification before production.
+  </div>
+</section>
+
+<!-- §19 MODEL CERT -->
+<section id="model-cert">
+  <h2><span class="sec-num">§19</span> Model Certification</h2>
+  <p>Every model — including the initial model — must pass certification before production. Mandatory after every model swap.</p>
+  <table>
+    <tr><th>Test area</th><th>Min pass rate</th></tr>
+    <tr><td>RepositoryModel interpretation accuracy</td><td>95%</td></tr>
+    <tr><td>Technology detection from RepositoryModel</td><td>98%</td></tr>
+    <tr><td>Policy application correctness</td><td>98%</td></tr>
+    <tr><td>Template selection accuracy</td><td>95%</td></tr>
+    <tr><td>Pipeline Plan quality score</td><td>≥ 0.90</td></tr>
+    <tr><td>YAML generation correctness</td><td>95%</td></tr>
+    <tr><td>Structured JSON output reliability</td><td>99%</td></tr>
+    <tr><td>Regression: no previously-passing benchmark now fails</td><td>100%</td></tr>
+  </table>
+</section>
+
+<!-- §20 TECH STACK -->
+<section id="tech-stack">
+  <h2><span class="sec-num">§20</span> Technology Stack</h2>
+  <table>
+    <tr><th>Concern</th><th>Choice</th><th>Reason</th></tr>
+    <tr><td>Language</td><td>Python 3.12+</td><td>Largest AI ecosystem, all major LLM SDKs, excellent REST support</td></tr>
+    <tr><td>HTTP client</td><td>httpx</td><td>Async-capable, used by all integration clients</td></tr>
+    <tr><td>YAML</td><td>PyYAML</td><td>Standard, well-supported</td></tr>
+    <tr><td>Testing</td><td>pytest</td><td>Standard, excellent fixture system</td></tr>
+    <tr><td>Dependency injection</td><td>Manual constructor injection</td><td>No framework magic — explicit, testable, readable</td></tr>
+    <tr><td>Config</td><td>YAML + env vars</td><td>Sensitive values (PAT, API keys) via env vars only</td></tr>
+  </table>
+  <div class="callout callout-info">
+    <strong>No AI framework lock-in</strong>
+    Do not use LangChain, LlamaIndex, or similar orchestration frameworks.
+    The Agent Runtime and Tool Framework are custom implementations.
+    This keeps the architecture legible, testable, and free of external upgrade risk.
+  </div>
+</section>
+
+<!-- §21 FUTURE -->
+<section id="future">
+  <h2><span class="sec-num">§21</span> Future Applications</h2>
+  <table>
+    <tr><th>Application</th><th>Reuses from Engineering Layer</th></tr>
+    <tr><td>Code Review Agent</td><td>repository/, policy/, evaluation/</td></tr>
+    <tr><td>Documentation Assistant</td><td>repository/, documentation/</td></tr>
+    <tr><td>Security Review Agent</td><td>repository/, policy/</td></tr>
+    <tr><td>Architecture Assistant</td><td>repository/, policy/, documentation/</td></tr>
+    <tr><td>Release Engineering Agent</td><td>repository/, pipeline/, integrations/</td></tr>
+  </table>
+  <div class="callout callout-success">
+    <strong>Long-term vision</strong>
+    A platform that behaves as a team of AI engineering specialists — each responsible for one engineering role —
+    sharing the same AI infrastructure, organizational knowledge, and policy model.
+    Organizations own their AI infrastructure, engineering data stays inside the network,
+    and processes are standardized through software rather than tribal knowledge.
+  </div>
+</section>
+
+<hr>
+<p style="color:var(--muted);font-size:12px;text-align:center;">AI DevOps Engineer — Architecture & Developer Guidelines v3.1</p>
+</main>
+
+<script>
+// Highlight active nav link on scroll
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('nav a[href]');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(a => a.classList.remove('active'));
+      const link = document.querySelector(`nav a[href="#${entry.target.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
